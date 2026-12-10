@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import '../models/spectrum_orb_style.dart';
 import '../painters/spectrum_orb_painter.dart';
 import '../shader/orb_shader_loader.dart';

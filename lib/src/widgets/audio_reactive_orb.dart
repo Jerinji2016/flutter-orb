@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
 import '../controllers/voice_orb_controller.dart';
 import '../models/base_orb_style.dart';

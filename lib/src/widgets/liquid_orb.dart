@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import '../models/liquid_orb_style.dart';
 import '../painters/liquid_orb_painter.dart';
 import '../shader/orb_shader_loader.dart';

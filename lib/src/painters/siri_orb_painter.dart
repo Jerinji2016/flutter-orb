@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../models/audio_bands.dart';
 import '../models/siri_orb_style.dart';
 
@@ -107,7 +107,7 @@ class SiriOrbPainter extends CustomPainter {
         colors: [
           style.activeColor.withValues(alpha: 0.35 + audio * 0.25),
           style.tertiaryColor.withValues(alpha: 0.15 + audio * 0.15),
-          Colors.transparent,
+          const Color(0x00000000),
         ],
         stops: const [0.0, 0.6, 1.0],
       ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: haloR));
@@ -137,7 +137,7 @@ class SiriOrbPainter extends CustomPainter {
           colors: [
             vortexColors[i].withValues(alpha: 0.75 + audio * 0.25),
             vortexColors[i].withValues(alpha: 0.3),
-            Colors.transparent,
+            const Color(0x00000000),
           ],
           stops: const [0.0, 0.5, 1.0],
         ).createShader(Rect.fromCircle(center: vCenter, radius: vRadius));
@@ -164,9 +164,9 @@ class SiriOrbPainter extends CustomPainter {
     final corePaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          Colors.white.withValues(alpha: (0.9 + audio * 0.1).clamp(0.0, 1.0)),
+          const Color(0xFFFFFFFF).withValues(alpha: (0.9 + audio * 0.1).clamp(0.0, 1.0)),
           style.activeColor.withValues(alpha: 0.45),
-          Colors.transparent,
+          const Color(0x00000000),
         ],
         stops: const [0.0, 0.45, 1.0],
       ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: coreR));

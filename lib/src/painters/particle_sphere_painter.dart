@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../math/fast_noise_3d.dart';
 import '../models/audio_bands.dart';
 import '../models/orb_style.dart';
@@ -120,7 +120,7 @@ class ParticleSpherePainter extends CustomPainter {
         colors: [
           style.silentColor.withValues(alpha: 0.35 + audio * 0.25),
           style.silentColor.withValues(alpha: 0.08),
-          Colors.transparent,
+          const Color(0x00000000),
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(Rect.fromCircle(
@@ -260,7 +260,7 @@ class ParticleSpherePainter extends CustomPainter {
     if (peakCount > 0) {
       final peakColor = Color.lerp(
         style.activeColor,
-        Colors.white,
+        const Color(0xFFFFFFFF),
         0.65 + b.treble * 0.35,
       )!;
 

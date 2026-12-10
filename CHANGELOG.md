@@ -9,6 +9,7 @@
 - Feature: assistant states via `VoiceOrbController.state` (`idle`, `listening`, `thinking`, `speaking`).
 - **Breaking:** smoothing is now based on elapsed time, with a slower fall than rise. `smoothingFactor` now defaults to 0.35 and means the share covered in 1/60 s; see `releaseFactor`.
 - **Breaking:** the microphone is read as a 16 kHz PCM stream. `pollingInterval` no longer does anything.
+- The package no longer imports Material, which newer Flutter versions deprecate. The loading spinner now takes the style's active color.
 - `ParticleOrb` breathes gently in silence (`breathingAmplitude`, 0 to turn off).
 - `SiriOrb`: smaller centre, so the ribbons stay visible at loud levels.
 

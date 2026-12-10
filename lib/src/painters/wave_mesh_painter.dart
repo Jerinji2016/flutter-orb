@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../models/audio_bands.dart';
 import '../models/wave_mesh_orb_style.dart';
 
@@ -67,7 +67,7 @@ class WaveMeshPainter extends CustomPainter {
         colors: [
           style.activeColor.withValues(alpha: 0.22 + audio * 0.18),
           style.silentColor.withValues(alpha: 0.12),
-          Colors.transparent,
+          const Color(0x00000000),
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(Rect.fromCircle(
@@ -164,7 +164,7 @@ class WaveMeshPainter extends CustomPainter {
             final double alpha = (focalDelta * 0.35 + waveVal * 0.25).clamp(0.04, 0.48) * style.glowIntensity;
 
             // The paint's alpha scales the whole gradient.
-            bokehPaint.color = Colors.white.withValues(alpha: alpha.clamp(0.0, 1.0));
+            bokehPaint.color = const Color(0xFFFFFFFF).withValues(alpha: alpha.clamp(0.0, 1.0));
             canvas.save();
             canvas.translate(sx, sy);
             canvas.scale(bokehRadius);
@@ -270,7 +270,7 @@ class WaveMeshPainter extends CustomPainter {
 
         // Bright white-hot sparkle highlights on wave peaks
         if (waveVal > 0.45 || (b.treble > 0.4 && waveVal > 0.25)) {
-          sparklePaint.color = Colors.white.withValues(alpha: sparkleAlpha * _frontFade(r, frontRows));
+          sparklePaint.color = const Color(0xFFFFFFFF).withValues(alpha: sparkleAlpha * _frontFade(r, frontRows));
           canvas.drawCircle(
             Offset(sx, sy),
             max(0.6, radius * 0.6),

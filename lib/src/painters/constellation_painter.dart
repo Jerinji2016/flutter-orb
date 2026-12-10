@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../models/audio_bands.dart';
 import '../models/constellation_orb_style.dart';
 
@@ -121,7 +121,7 @@ class ConstellationPainter extends CustomPainter {
           colors: [
             style.activeColor.withValues(alpha: 0.18 + audio * 0.16),
             style.silentColor.withValues(alpha: 0.08),
-            Colors.transparent,
+            const Color(0x00000000),
           ],
           stops: const [0.0, 0.65, 1.0],
         ).createShader(Rect.fromCircle(
@@ -238,7 +238,7 @@ class ConstellationPainter extends CustomPainter {
       // White-hot center spark on active audio pulses
       if (b.treble > 0.35 && (i % 4 == 0 || b.treble > 0.7)) {
         final sparkPaint = Paint()
-          ..color = Colors.white.withValues(alpha: (0.75 + audio * 0.25).clamp(0.0, 1.0))
+          ..color = const Color(0xFFFFFFFF).withValues(alpha: (0.75 + audio * 0.25).clamp(0.0, 1.0))
           ..isAntiAlias = true;
         canvas.drawCircle(Offset(px, py), max(0.8, nodeRadius * 0.5), sparkPaint);
 

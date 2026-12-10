@@ -1,10 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
 import '../../models/audio_bands.dart';
 import '../../models/base_orb_style.dart';
 import '../../shader/orb_shader_loader.dart';
+import 'orb_spinner.dart';
 
 /// Internal reusable base widget that encapsulates ticker timing, async shader
 /// compilation, error handling, and uniform painter binding across all shader orbs.
@@ -139,7 +140,7 @@ class _ShaderOrbState<T extends BaseOrbStyle> extends State<ShaderOrb<T>> with S
       return Center(
         child: Text(
           'Failed to load shader: $_loadError',
-          style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+          style: const TextStyle(color: Color(0xFFFF5252), fontSize: 12),
           textAlign: TextAlign.center,
         ),
       );
@@ -149,10 +150,8 @@ class _ShaderOrbState<T extends BaseOrbStyle> extends State<ShaderOrb<T>> with S
       if (widget.loadingBuilder != null) {
         return widget.loadingBuilder!(context);
       }
-      return const Center(
-        child: CircularProgressIndicator.adaptive(
-          strokeWidth: 2.0,
-        ),
+      return Center(
+        child: OrbSpinner(color: widget.style.activeColor),
       );
     }
 

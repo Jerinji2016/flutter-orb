@@ -1,12 +1,13 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
 import '../models/audio_bands.dart';
 import '../models/orb_style.dart';
 import '../painters/orb_painter.dart';
 import '../painters/particle_sphere_painter.dart';
 import '../shader/orb_shader_loader.dart';
+import 'internal/orb_spinner.dart';
 
 /// Pure visualizer widget that renders the 3D wave particle sphere visualizer.
 class ParticleOrb extends StatefulWidget {
@@ -134,7 +135,7 @@ class _ParticleOrbState extends State<ParticleOrb> with SingleTickerProviderStat
         return Center(
           child: Text(
             'Failed to load shader: $_loadError',
-            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            style: const TextStyle(color: Color(0xFFFF5252), fontSize: 12),
             textAlign: TextAlign.center,
           ),
         );
@@ -144,10 +145,8 @@ class _ParticleOrbState extends State<ParticleOrb> with SingleTickerProviderStat
         if (widget.loadingBuilder != null) {
           return widget.loadingBuilder!(context);
         }
-        return const Center(
-          child: CircularProgressIndicator.adaptive(
-            strokeWidth: 2.0,
-          ),
+        return Center(
+          child: OrbSpinner(color: widget.style.activeColor),
         );
       }
     }

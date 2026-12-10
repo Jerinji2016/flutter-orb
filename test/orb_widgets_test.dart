@@ -3,8 +3,10 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_orb/flutter_orb.dart';
+import 'package:flutter_orb/src/widgets/internal/orb_spinner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:record/record.dart';
 
@@ -151,13 +153,20 @@ void main() {
       await tester.pump();
       controller.tick(0.1);
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(OrbSpinner), findsNothing);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(_host(build(audioEnergy: 0.4)));
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
       controller.dispose();
+    });
+
+    testWidgets('$name shows a spinner by default while loading', (tester) async {
+      await tester.pumpWidget(_host(build(asset: 'shaders/never_loaded.frag')));
+      expect(find.byType(OrbSpinner), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('$name shows loading and then the error for a missing shader', (tester) async {
