@@ -1,3 +1,7 @@
+## 1.2.0 (2026-12-10)
+
+- Feature: Added more visualizations (#8)
+
 - **Breaking:** the default blue/cyan preset is now `OrbStyle.aurora()`.
 - Fix: disposing a `VoiceOrbController` while `start()` or `stop()` is pending no longer throws.
 - **Breaking:** removed the Quantum Flare (`FlareOrb`) and Spiral Galaxy (`GalaxyOrb`) visualizers.
