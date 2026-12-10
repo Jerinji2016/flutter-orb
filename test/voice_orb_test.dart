@@ -1,9 +1,73 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_orb/flutter_orb.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:record/record.dart';
+
+/// Recorder whose permission and start calls finish when the test says so.
+class _PendingRecorder implements AudioRecorder {
+  final permission = Completer<bool>();
+  final started = Completer<void>();
+  int startCalls = 0;
+  int amplitudeCalls = 0;
+
+  @override
+  Future<bool> hasPermission({bool request = true}) => permission.future;
+
+  @override
+  Future<void> start(RecordConfig config, {required String path}) {
+    startCalls++;
+    return started.future;
+  }
+
+  @override
+  Stream<Amplitude> onAmplitudeChanged(Duration interval) {
+    amplitudeCalls++;
+    return const Stream.empty();
+  }
+
+  @override
+  Future<void> dispose() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('VoiceOrbController disposed while start() is pending', () {
+    for (final granted in [true, false]) {
+      test('before the permission answer (granted: $granted)', () async {
+        final recorder = _PendingRecorder();
+        final controller = VoiceOrbController(audioRecorder: recorder);
+        final result = controller.start();
+
+        controller.dispose();
+        recorder.permission.complete(granted);
+
+        expect(await result, isFalse);
+        expect(recorder.startCalls, 0);
+      });
+    }
+
+    for (final fails in [false, true]) {
+      test('while the recorder is starting (fails: $fails)', () async {
+        final recorder = _PendingRecorder();
+        final controller = VoiceOrbController(audioRecorder: recorder);
+        final result = controller.start();
+        recorder.permission.complete(true);
+        await pumpEventQueue();
+
+        controller.dispose();
+        fails ? recorder.started.completeError(Exception('no microphone')) : recorder.started.complete();
+
+        expect(await result, isFalse);
+        expect(recorder.amplitudeCalls, 0);
+      });
+    }
+  });
 
   group('VoiceOrbController', () {
     test('normalizeDb scales decibels correctly to [0.0, 1.0]', () {
@@ -61,12 +125,12 @@ void main() {
 
   group('ParticleOrbStyle & OrbStyle Compatibility', () {
     test('presets have valid non-null properties including idleTurbulence', () {
-      final gemini = OrbStyle.gemini();
-      expect(gemini.silentColor, isNotNull);
-      expect(gemini.activeColor, isNotNull);
-      expect(gemini.baseRadius, greaterThan(0.0));
-      expect(gemini.glowIntensity, greaterThan(0.0));
-      expect(gemini.idleTurbulence, 0.0);
+      final aurora = OrbStyle.aurora();
+      expect(aurora.silentColor, isNotNull);
+      expect(aurora.activeColor, isNotNull);
+      expect(aurora.baseRadius, greaterThan(0.0));
+      expect(aurora.glowIntensity, greaterThan(0.0));
+      expect(aurora.idleTurbulence, 0.0);
 
       final cyberpunk = ParticleOrbStyle.cyberpunk();
       expect(cyberpunk.silentColor, const Color(0xFF990066));
@@ -78,13 +142,13 @@ void main() {
       const custom = ParticleOrbStyle(idleTurbulence: 0.25);
       expect(custom.idleTurbulence, 0.25);
 
-      final copy = gemini.copyWith(glowIntensity: 2.5, idleTurbulence: 0.3);
+      final copy = aurora.copyWith(glowIntensity: 2.5, idleTurbulence: 0.3);
       expect(copy.glowIntensity, 2.5);
       expect(copy.idleTurbulence, 0.3);
-      expect(copy.silentColor, gemini.silentColor);
+      expect(copy.silentColor, aurora.silentColor);
 
-      expect(gemini == gemini.copyWith(), isTrue);
-      expect(gemini == copy, isFalse);
+      expect(aurora == aurora.copyWith(), isTrue);
+      expect(aurora == copy, isFalse);
     });
   });
 

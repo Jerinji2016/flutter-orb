@@ -44,6 +44,7 @@ class VoiceOrbController extends ChangeNotifier implements ValueListenable<doubl
   bool _isListening = false;
   bool _hasPermission = false;
   bool _isSimulated = false;
+  bool _isDisposed = false;
   SimulationMode _simulationMode = SimulationMode.speech;
 
   double _currentDb = -160.0;
@@ -105,6 +106,8 @@ class VoiceOrbController extends ChangeNotifier implements ValueListenable<doubl
 
     try {
       _hasPermission = await _recorder.hasPermission();
+      // The controller may be disposed while a permission prompt is open.
+      if (_isDisposed) return false;
       if (!_hasPermission) {
         notifyListeners();
         return false;
@@ -114,6 +117,7 @@ class VoiceOrbController extends ChangeNotifier implements ValueListenable<doubl
         const RecordConfig(encoder: AudioEncoder.pcm16bits),
         path: '',
       );
+      if (_isDisposed) return false;
 
       _amplitudeSub?.cancel();
       _amplitudeSub = _recorder.onAmplitudeChanged(pollingInterval).listen(_onAmplitudeData);
@@ -122,6 +126,7 @@ class VoiceOrbController extends ChangeNotifier implements ValueListenable<doubl
       notifyListeners();
       return true;
     } catch (e) {
+      if (_isDisposed) return false;
       debugPrint('[VoiceOrbController] Failed to start audio recorder: $e');
       _isListening = false;
       notifyListeners();
@@ -138,6 +143,7 @@ class VoiceOrbController extends ChangeNotifier implements ValueListenable<doubl
         await _audioRecorder!.stop();
       }
     } catch (_) {}
+    if (_isDisposed) return;
     _isListening = false;
     _targetEnergy = 0.0;
     notifyListeners();
@@ -224,6 +230,7 @@ class VoiceOrbController extends ChangeNotifier implements ValueListenable<doubl
 
   @override
   void dispose() {
+    _isDisposed = true;
     _amplitudeSub?.cancel();
     _audioRecorder?.dispose();
     super.dispose();

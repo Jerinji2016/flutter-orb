@@ -77,13 +77,13 @@ void main() {
       flareProgram = await OrbShaderLoader.loadPath(OrbShaderLoader.flareShaderPath);
     });
 
-    test('01_particle_gemini', () async {
+    test('01_particle_aurora', () async {
       await renderPainterToFile(
-        '01_particle_gemini',
+        '01_particle_aurora',
         ParticleSpherePainter(
           time: 1.5,
           audioEnergy: 0.65,
-          style: ParticleOrbStyle.gemini(),
+          style: ParticleOrbStyle.aurora(),
           particleCount: 2500,
         ),
       );
@@ -101,18 +101,6 @@ void main() {
       );
     });
 
-    test('03_liquid_lava', () async {
-      await renderPainterToFile(
-        '03_liquid_lava',
-        LiquidOrbPainter(
-          shader: liquidProgram.fragmentShader(),
-          time: 2.5,
-          audioEnergy: 0.75,
-          style: LiquidOrbStyle.lava(),
-        ),
-      );
-    });
-
     test('04_galaxy_andromeda', () async {
       await renderPainterToFile(
         '04_galaxy_andromeda',
@@ -121,18 +109,6 @@ void main() {
           time: 3.0,
           audioEnergy: 0.65,
           style: GalaxyOrbStyle.andromeda(),
-        ),
-      );
-    });
-
-    test('05_galaxy_supernova', () async {
-      await renderPainterToFile(
-        '05_galaxy_supernova',
-        GalaxyOrbPainter(
-          shader: galaxyProgram.fragmentShader(),
-          time: 3.5,
-          audioEnergy: 0.85,
-          style: GalaxyOrbStyle.supernova(),
         ),
       );
     });
@@ -149,18 +125,6 @@ void main() {
       );
     });
 
-    test('07_wireframe_matrix', () async {
-      await renderPainterToFile(
-        '07_wireframe_matrix',
-        WireframeOrbPainter(
-          shader: wireframeProgram.fragmentShader(),
-          time: 2.8,
-          audioEnergy: 0.65,
-          style: WireframeOrbStyle.matrix(),
-        ),
-      );
-    });
-
     test('08_spectrum_neon', () async {
       await renderPainterToFile(
         '08_spectrum_neon',
@@ -169,18 +133,6 @@ void main() {
           time: 2.0,
           audioEnergy: 0.7,
           style: SpectrumOrbStyle.neonEqualizer(),
-        ),
-      );
-    });
-
-    test('09_spectrum_sunset', () async {
-      await renderPainterToFile(
-        '09_spectrum_sunset',
-        SpectrumOrbPainter(
-          shader: spectrumProgram.fragmentShader(),
-          time: 2.5,
-          audioEnergy: 0.6,
-          style: SpectrumOrbStyle.sunsetEcho(),
         ),
       );
     });

@@ -31,15 +31,15 @@
 | :---: | :---: | :---: | :---: |
 | <img src="example/doc/screenshots/14_flare_quantum_blue.png" width="180" alt="Quantum Flare Orb" /> | <img src="example/doc/screenshots/13_siri_glow_apple.png" width="180" alt="Apple Siri Glow" /> | <img src="example/doc/screenshots/11_wave_mesh_oceanic.png" width="180" alt="Wave Mesh Oceanic" /> | <img src="example/doc/screenshots/12_constellation_neural.png" width="180" alt="Constellation Neural" /> |
 
-### 🪐 Spiral Galaxies & Holographic Wireframes
-| Andromeda Core (`GalaxyOrb`) | Supernova Blast (`GalaxyOrb`) | Hologram HUD (`WireframeOrb`) | Matrix Lattice (`WireframeOrb`) |
+### 🪐 Galaxy, Wireframe, Liquid & Spectrum
+| Spiral Galaxy (`GalaxyOrb`) | Holographic Wireframe (`WireframeOrb`) | Liquid Metaballs (`LiquidOrb`) | Audio Spectrum (`SpectrumOrb`) |
 | :---: | :---: | :---: | :---: |
-| <img src="example/doc/screenshots/04_galaxy_andromeda.png" width="180" alt="Galaxy Andromeda" /> | <img src="example/doc/screenshots/05_galaxy_supernova.png" width="180" alt="Galaxy Supernova" /> | <img src="example/doc/screenshots/06_wireframe_hologram.png" width="180" alt="Wireframe Hologram" /> | <img src="example/doc/screenshots/07_wireframe_matrix.png" width="180" alt="Wireframe Matrix" /> |
+| <img src="example/doc/screenshots/04_galaxy_andromeda.png" width="180" alt="Galaxy Andromeda" /> | <img src="example/doc/screenshots/06_wireframe_hologram.png" width="180" alt="Wireframe Hologram" /> | <img src="example/doc/screenshots/02_liquid_mercury.png" width="180" alt="Liquid Mercury" /> | <img src="example/doc/screenshots/08_spectrum_neon.png" width="180" alt="Spectrum Neon" /> |
 
-### 💧 Liquid Metaballs, Spectrum & Live Parameter Tuning
-| Mercury Chrome (`LiquidOrb`) | Magma Lava (`LiquidOrb`) | Neon Equalizer (`SpectrumOrb`) | Live Parameter Tuner |
-| :---: | :---: | :---: | :---: |
-| <img src="example/doc/screenshots/02_liquid_mercury.png" width="180" alt="Liquid Mercury" /> | <img src="example/doc/screenshots/03_liquid_lava.png" width="180" alt="Liquid Lava" /> | <img src="example/doc/screenshots/08_spectrum_neon.png" width="180" alt="Spectrum Neon" /> | <img src="example/doc/screenshots/10_tuning_panel.png" width="180" alt="Live Parameter Tuner" /> |
+### ✨ Particle Sphere & Live Parameter Tuning
+| Particle Sphere (`ParticleOrb`) | Live Parameter Tuner |
+| :---: | :---: |
+| <img src="example/doc/screenshots/01_particle_aurora.png" width="180" alt="Particle Sphere Aurora" /> | <img src="example/doc/screenshots/10_tuning_panel.png" width="180" alt="Live Parameter Tuner" /> |
 
 </div>
 
@@ -141,7 +141,7 @@ AudioReactiveOrb.constellation(
 
 // 5. Particle Sphere
 AudioReactiveOrb.particle(
-  style: ParticleOrbStyle.gemini(),
+  style: ParticleOrbStyle.aurora(),
   width: 300,
   height: 300,
 )
@@ -285,7 +285,7 @@ Each widget has its own strongly-typed configuration model with tailored presets
 - `ConstellationOrbStyle.quantumAmber()` — Warm bronze obsidian with radiant gold energy linkages
 
 #### Particle Presets (`ParticleOrbStyle` / `OrbStyle`)
-- `ParticleOrbStyle.gemini()` — Google Gemini Cyan & Electric Blue
+- `ParticleOrbStyle.aurora()` — Cyan & Electric Blue
 - `ParticleOrbStyle.cyberpunk()` — Neon Magenta & Electric Teal
 - `ParticleOrbStyle.solar()` — Solar Flare Crimson & Radiant Gold
 - `ParticleOrbStyle.emerald()` — Emerald Deep Teal & Mint

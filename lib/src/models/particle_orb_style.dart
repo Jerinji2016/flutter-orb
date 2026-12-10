@@ -36,7 +36,7 @@ class ParticleOrbStyle extends BaseOrbStyle {
   });
 
   /// Deep Electric Blue / Neon Cyan Wave Particle Sphere (Matches reference).
-  factory ParticleOrbStyle.gemini() => const ParticleOrbStyle(
+  factory ParticleOrbStyle.aurora() => const ParticleOrbStyle(
         silentColor: Color(0xFF0A2266),
         activeColor: Color(0xFF00E5FF),
         baseRadius: 0.24,

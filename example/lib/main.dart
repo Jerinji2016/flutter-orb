@@ -72,7 +72,7 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
   VisualizerMode _selectedMode = VisualizerMode.particle;
 
   // Styles per mode
-  ParticleOrbStyle _particleStyle = ParticleOrbStyle.gemini();
+  ParticleOrbStyle _particleStyle = ParticleOrbStyle.aurora();
   LiquidOrbStyle _liquidStyle = LiquidOrbStyle.mercury();
   GalaxyOrbStyle _galaxyStyle = GalaxyOrbStyle.andromeda();
   WireframeOrbStyle _wireframeStyle = WireframeOrbStyle.hologram();
@@ -82,7 +82,7 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
   SiriOrbStyle _siriStyle = SiriOrbStyle.appleClassic();
   FlareOrbStyle _flareStyle = FlareOrbStyle.quantumBlue();
 
-  String _selectedPresetName = 'Gemini';
+  String _selectedPresetName = 'Aurora';
   final ScrollController _presetScrollController = ScrollController();
 
   bool _showSettings = false;
@@ -95,7 +95,7 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
 
   // Preset Palettes per Mode
   final Map<String, ParticleOrbStyle> _particlePresets = {
-    'Gemini': ParticleOrbStyle.gemini(),
+    'Aurora': ParticleOrbStyle.aurora(),
     'Cyberpunk': ParticleOrbStyle.cyberpunk(),
     'Solar Flare': ParticleOrbStyle.solar(),
     'Emerald': ParticleOrbStyle.emerald(),
@@ -328,11 +328,11 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
       case 0:
         setState(() {
           _selectedMode = VisualizerMode.particle;
-          _selectedPresetName = 'Gemini';
-          _particleStyle = _particlePresets['Gemini']!;
+          _selectedPresetName = 'Aurora';
+          _particleStyle = _particlePresets['Aurora']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.speech;
-          _tourDescription = '1/11: Particle Orb (Gemini Aura)';
+          _tourDescription = '1/11: Particle Orb (Aurora)';
         });
         _scrollToPreset(0);
         break;
