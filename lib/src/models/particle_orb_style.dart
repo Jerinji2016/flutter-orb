@@ -156,7 +156,8 @@ class ParticleOrbStyle extends BaseOrbStyle {
           particleCount == other.particleCount &&
           particleSize == other.particleSize &&
           waveFrequency == other.waveFrequency &&
-          waveAmplitude == other.waveAmplitude;
+          waveAmplitude == other.waveAmplitude &&
+          breathingAmplitude == other.breathingAmplitude;
 
   @override
   int get hashCode => Object.hash(
