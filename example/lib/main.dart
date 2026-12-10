@@ -38,13 +38,11 @@ class VoiceOrbExampleApp extends StatelessWidget {
 enum VisualizerMode {
   particle('Particle Sphere', Icons.grain),
   liquid('Liquid Blob', Icons.water_drop),
-  galaxy('Spiral Galaxy', Icons.cyclone),
   wireframe('Wireframe Holo', Icons.grid_4x4),
   spectrum('Audio Spectrum', Icons.graphic_eq),
   waveMesh('Wave Mesh 2.5D', Icons.waves),
   constellation('Constellation 2D', Icons.hub),
-  siri('Siri Glow', Icons.blur_on),
-  flare('Quantum Flare', Icons.flare);
+  siri('Siri Glow', Icons.blur_on);
 
   final String title;
   final IconData icon;
@@ -74,13 +72,11 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
   // Styles per mode
   ParticleOrbStyle _particleStyle = ParticleOrbStyle.aurora();
   LiquidOrbStyle _liquidStyle = LiquidOrbStyle.mercury();
-  GalaxyOrbStyle _galaxyStyle = GalaxyOrbStyle.andromeda();
   WireframeOrbStyle _wireframeStyle = WireframeOrbStyle.hologram();
   SpectrumOrbStyle _spectrumStyle = SpectrumOrbStyle.neonEqualizer();
   WaveMeshOrbStyle _waveMeshStyle = WaveMeshOrbStyle.oceanicBlue();
   ConstellationOrbStyle _constellationStyle = ConstellationOrbStyle.deepSpace();
   SiriOrbStyle _siriStyle = SiriOrbStyle.appleClassic();
-  FlareOrbStyle _flareStyle = FlareOrbStyle.quantumBlue();
 
   String _selectedPresetName = 'Aurora';
   final ScrollController _presetScrollController = ScrollController();
@@ -109,14 +105,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
     'Plasma': LiquidOrbStyle.plasma(),
     'Toxic Slime': LiquidOrbStyle.toxicSlime(),
     'Amethyst': LiquidOrbStyle.amethyst(),
-  };
-
-  final Map<String, GalaxyOrbStyle> _galaxyPresets = {
-    'Andromeda': GalaxyOrbStyle.andromeda(),
-    'Supernova': GalaxyOrbStyle.supernova(),
-    'Milky Way': GalaxyOrbStyle.milkyWay(),
-    'Black Hole': GalaxyOrbStyle.blackHole(),
-    'Nebula': GalaxyOrbStyle.nebula(),
   };
 
   final Map<String, WireframeOrbStyle> _wireframePresets = {
@@ -156,30 +144,26 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
     'Sunset Glow': SiriOrbStyle.sunsetGlow(),
   };
 
-  final Map<String, FlareOrbStyle> _flarePresets = {
-    'Quantum Blue': FlareOrbStyle.quantumBlue(),
-    'Solar Corona': FlareOrbStyle.solarCorona(),
-    'Neon Cyber': FlareOrbStyle.neonCyber(),
-    'Emerald Pulse': FlareOrbStyle.emeraldPulse(),
-    'Supernova': FlareOrbStyle.supernova(),
-  };
-
   @override
   void initState() {
     super.initState();
     _controller = VoiceOrbController(
-      smoothingFactor: 0.18,
       minDb: -55.0,
       maxDb: -5.0,
       powerBoost: 1.5,
     );
 
+    // The animation only drives the frames; tick() needs the real time between
+    // them, which differs from screen to screen.
+    final clock = Stopwatch()..start();
     _tickerController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
     )
       ..addListener(() {
-        _controller.tick(0.016);
+        final dt = clock.elapsedMicroseconds / 1000000.0;
+        clock.reset();
+        _controller.tick(dt);
       })
       ..repeat();
 
@@ -244,10 +228,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
           _selectedPresetName = _liquidPresets.keys.first;
           _liquidStyle = _liquidPresets.values.first;
           break;
-        case VisualizerMode.galaxy:
-          _selectedPresetName = _galaxyPresets.keys.first;
-          _galaxyStyle = _galaxyPresets.values.first;
-          break;
         case VisualizerMode.wireframe:
           _selectedPresetName = _wireframePresets.keys.first;
           _wireframeStyle = _wireframePresets.values.first;
@@ -267,10 +247,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
         case VisualizerMode.siri:
           _selectedPresetName = _siriPresets.keys.first;
           _siriStyle = _siriPresets.values.first;
-          break;
-        case VisualizerMode.flare:
-          _selectedPresetName = _flarePresets.keys.first;
-          _flareStyle = _flarePresets.values.first;
           break;
       }
     });
@@ -305,7 +281,7 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
         return;
       }
       setState(() {
-        _tourStep = (_tourStep + 1) % 11;
+        _tourStep = (_tourStep + 1) % 9;
       });
       _executeTourStep(_tourStep);
     });
@@ -323,6 +299,7 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
 
   void _executeTourStep(int step) {
     _controller.setSimulated(true);
+    _controller.state = OrbState.listening;
 
     switch (step) {
       case 0:
@@ -332,7 +309,7 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
           _particleStyle = _particlePresets['Aurora']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.speech;
-          _tourDescription = '1/11: Particle Orb (Aurora)';
+          _tourDescription = '1/9: Particle Orb (Aurora)';
         });
         _scrollToPreset(0);
         break;
@@ -343,106 +320,84 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
           _liquidStyle = _liquidPresets['Mercury']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.pulse;
-          _tourDescription = '2/11: Liquid Metaballs (Molten Chrome)';
+          _tourDescription = '2/9: Liquid Metaballs (Molten Chrome)';
         });
         _scrollToPreset(0);
         break;
       case 2:
-        setState(() {
-          _selectedMode = VisualizerMode.galaxy;
-          _selectedPresetName = 'Andromeda';
-          _galaxyStyle = _galaxyPresets['Andromeda']!;
-          _showSettings = false;
-          _controller.simulationMode = SimulationMode.sine;
-          _tourDescription = '3/11: Spiral Galaxy (Keplerian Disk)';
-        });
-        _scrollToPreset(0);
-        break;
-      case 3:
         setState(() {
           _selectedMode = VisualizerMode.wireframe;
           _selectedPresetName = 'Matrix';
           _wireframeStyle = _wireframePresets['Matrix']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.speech;
-          _tourDescription = '4/11: Holographic Wireframe (Matrix Nodes)';
+          _tourDescription = '3/9: Holographic Wireframe (Matrix Nodes)';
         });
         _scrollToPreset(1);
         break;
-      case 4:
+      case 3:
         setState(() {
           _selectedMode = VisualizerMode.spectrum;
           _selectedPresetName = 'Neon Equalizer';
           _spectrumStyle = _spectrumPresets['Neon Equalizer']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.pulse;
-          _tourDescription = '5/11: Radial Audio Spectrum (Equalizer Ribbons)';
+          _tourDescription = '4/9: Radial Audio Spectrum (Equalizer Ribbons)';
         });
         _scrollToPreset(0);
         break;
-      case 5:
+      case 4:
         setState(() {
           _selectedMode = VisualizerMode.waveMesh;
           _selectedPresetName = 'Oceanic Blue';
           _waveMeshStyle = _waveMeshPresets['Oceanic Blue']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.speech;
-          _tourDescription = '6/11: 2.5D Wave Mesh (Oceanic Blue Waves)';
+          _tourDescription = '5/9: 2.5D Wave Mesh (Oceanic Blue Waves)';
         });
         _scrollToPreset(0);
         break;
-      case 6:
+      case 5:
         setState(() {
           _selectedMode = VisualizerMode.constellation;
           _selectedPresetName = 'Neural Synapse';
           _constellationStyle = _constellationPresets['Neural Synapse']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.pulse;
-          _tourDescription = '7/11: 2D Constellation (Neural Synapse)';
+          _tourDescription = '6/9: 2D Constellation (Neural Synapse)';
         });
         _scrollToPreset(1);
         break;
-      case 7:
+      case 6:
         setState(() {
           _selectedMode = VisualizerMode.siri;
           _selectedPresetName = 'Apple Classic';
           _siriStyle = _siriPresets['Apple Classic']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.speech;
-          _tourDescription = '8/11: Apple Siri Chromatic Fluid Glow';
+          _tourDescription = '7/9: Apple Siri Chromatic Fluid Glow';
         });
         _scrollToPreset(0);
         break;
-      case 8:
-        setState(() {
-          _selectedMode = VisualizerMode.flare;
-          _selectedPresetName = 'Quantum Blue';
-          _flareStyle = _flarePresets['Quantum Blue']!;
-          _showSettings = false;
-          _controller.simulationMode = SimulationMode.pulse;
-          _tourDescription = '9/11: Quantum Flare (3D Orbital Arc)';
-        });
-        _scrollToPreset(0);
-        break;
-      case 9:
+      case 7:
         setState(() {
           _selectedMode = VisualizerMode.liquid;
           _selectedPresetName = 'Lava';
           _liquidStyle = _liquidPresets['Lava']!;
           _showSettings = false;
           _controller.simulationMode = SimulationMode.speech;
-          _tourDescription = '10/11: Liquid Lava (Magma Audio Dynamics)';
+          _tourDescription = '8/9: Liquid Lava (Magma Audio Dynamics)';
         });
         _scrollToPreset(1);
         break;
-      case 10:
+      case 8:
         setState(() {
           _selectedMode = VisualizerMode.siri;
           _selectedPresetName = 'Apple Classic';
           _siriStyle = _siriPresets['Apple Classic']!;
           _showSettings = true;
           _controller.simulationMode = SimulationMode.pulse;
-          _tourDescription = '11/11: Live Parameter & Audio Tuning';
+          _tourDescription = '9/9: Live Parameter & Audio Tuning';
         });
         _scrollToPreset(0);
         break;
@@ -464,8 +419,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
         return _particleStyle.silentColor;
       case VisualizerMode.liquid:
         return _liquidStyle.silentColor;
-      case VisualizerMode.galaxy:
-        return _galaxyStyle.silentColor;
       case VisualizerMode.wireframe:
         return _wireframeStyle.silentColor;
       case VisualizerMode.spectrum:
@@ -476,8 +429,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
         return _constellationStyle.silentColor;
       case VisualizerMode.siri:
         return _siriStyle.silentColor;
-      case VisualizerMode.flare:
-        return _flareStyle.silentColor;
     }
   }
 
@@ -487,8 +438,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
         return _particleStyle.activeColor;
       case VisualizerMode.liquid:
         return _liquidStyle.activeColor;
-      case VisualizerMode.galaxy:
-        return _galaxyStyle.activeColor;
       case VisualizerMode.wireframe:
         return _wireframeStyle.activeColor;
       case VisualizerMode.spectrum:
@@ -499,8 +448,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
         return _constellationStyle.activeColor;
       case VisualizerMode.siri:
         return _siriStyle.activeColor;
-      case VisualizerMode.flare:
-        return _flareStyle.activeColor;
     }
   }
 
@@ -546,6 +493,7 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
                           child: _buildOrbStage(),
                         ),
                       ),
+                      _buildStateSelector(),
                       _buildMetricsBar(),
                       _buildPresetSelector(),
                       _buildControlBar(),
@@ -729,12 +677,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
           style: _liquidStyle,
         );
         break;
-      case VisualizerMode.galaxy:
-        visualizerWidget = GalaxyOrb(
-          energyListenable: _controller,
-          style: _galaxyStyle,
-        );
-        break;
       case VisualizerMode.wireframe:
         visualizerWidget = WireframeOrb(
           energyListenable: _controller,
@@ -765,16 +707,36 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
           style: _siriStyle,
         );
         break;
-      case VisualizerMode.flare:
-        visualizerWidget = FlareOrb(
-          energyListenable: _controller,
-          style: _flareStyle,
-        );
-        break;
     }
 
     return Center(
       child: visualizerWidget,
+    );
+  }
+
+  Widget _buildStateSelector() {
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            for (final state in OrbState.values)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ChoiceChip(
+                  label: Text(
+                      '${state.name[0].toUpperCase()}${state.name.substring(1)}'),
+                  selected: _controller.state == state,
+                  visualDensity: VisualDensity.compact,
+                  showCheckmark: false,
+                  onSelected: (_) => _controller.state = state,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -856,9 +818,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
       case VisualizerMode.liquid:
         currentPresets = _liquidPresets;
         break;
-      case VisualizerMode.galaxy:
-        currentPresets = _galaxyPresets;
-        break;
       case VisualizerMode.wireframe:
         currentPresets = _wireframePresets;
         break;
@@ -873,9 +832,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
         break;
       case VisualizerMode.siri:
         currentPresets = _siriPresets;
-        break;
-      case VisualizerMode.flare:
-        currentPresets = _flarePresets;
         break;
     }
 
@@ -923,9 +879,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
                       case VisualizerMode.liquid:
                         _liquidStyle = _liquidPresets[name]!;
                         break;
-                      case VisualizerMode.galaxy:
-                        _galaxyStyle = _galaxyPresets[name]!;
-                        break;
                       case VisualizerMode.wireframe:
                         _wireframeStyle = _wireframePresets[name]!;
                         break;
@@ -940,9 +893,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
                         break;
                       case VisualizerMode.siri:
                         _siriStyle = _siriPresets[name]!;
-                        break;
-                      case VisualizerMode.flare:
-                        _flareStyle = _flarePresets[name]!;
                         break;
                     }
                   });
@@ -1244,55 +1194,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
             max: 2.0,
             onChanged: (v) => setState(() {
               _liquidStyle = _liquidStyle.copyWith(refractiveGlow: v);
-            }),
-          ),
-        ];
-
-      case VisualizerMode.galaxy:
-        return [
-          _buildSlider(
-            label: 'Base Core Radius',
-            value: _galaxyStyle.baseRadius,
-            min: 0.10,
-            max: 0.35,
-            onChanged: (v) => setState(() {
-              _galaxyStyle = _galaxyStyle.copyWith(baseRadius: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Spiral Arm Count',
-            value: _galaxyStyle.armCount.toDouble(),
-            min: 2.0,
-            max: 4.0,
-            onChanged: (v) => setState(() {
-              _galaxyStyle = _galaxyStyle.copyWith(armCount: v.round());
-            }),
-          ),
-          _buildSlider(
-            label: 'Spiral Tightness',
-            value: _galaxyStyle.spiralTightness,
-            min: 0.5,
-            max: 2.5,
-            onChanged: (v) => setState(() {
-              _galaxyStyle = _galaxyStyle.copyWith(spiralTightness: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Core Bulge Size',
-            value: _galaxyStyle.coreBulgeSize,
-            min: 0.4,
-            max: 2.0,
-            onChanged: (v) => setState(() {
-              _galaxyStyle = _galaxyStyle.copyWith(coreBulgeSize: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Interstellar Dust Density',
-            value: _galaxyStyle.starDustDensity,
-            min: 0.2,
-            max: 2.0,
-            onChanged: (v) => setState(() {
-              _galaxyStyle = _galaxyStyle.copyWith(starDustDensity: v);
             }),
           ),
         ];
@@ -1609,73 +1510,6 @@ class _VoiceOrbHomePageState extends State<VoiceOrbHomePage>
             max: 2.5,
             onChanged: (v) => setState(() {
               _siriStyle = _siriStyle.copyWith(glowIntensity: v);
-            }),
-          ),
-        ];
-
-      case VisualizerMode.flare:
-        return [
-          _buildSlider(
-            label: 'Base Core Radius',
-            value: _flareStyle.baseRadius,
-            min: 0.10,
-            max: 0.35,
-            onChanged: (v) => setState(() {
-              _flareStyle = _flareStyle.copyWith(baseRadius: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Orbital Ring Speed',
-            value: _flareStyle.orbitalSpeed,
-            min: 0.3,
-            max: 2.5,
-            onChanged: (v) => setState(() {
-              _flareStyle = _flareStyle.copyWith(orbitalSpeed: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Orbital Ring Thickness',
-            value: _flareStyle.ringThickness,
-            min: 0.4,
-            max: 2.5,
-            onChanged: (v) => setState(() {
-              _flareStyle = _flareStyle.copyWith(ringThickness: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Particle Lattice Density',
-            value: _flareStyle.particleDensity,
-            min: 12.0,
-            max: 45.0,
-            onChanged: (v) => setState(() {
-              _flareStyle = _flareStyle.copyWith(particleDensity: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Wake Trail Dispersion',
-            value: _flareStyle.dispersionAmount,
-            min: 0.2,
-            max: 2.5,
-            onChanged: (v) => setState(() {
-              _flareStyle = _flareStyle.copyWith(dispersionAmount: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Sonic Ripple Waves',
-            value: _flareStyle.sonicRippleIntensity,
-            min: 0.0,
-            max: 1.5,
-            onChanged: (v) => setState(() {
-              _flareStyle = _flareStyle.copyWith(sonicRippleIntensity: v);
-            }),
-          ),
-          _buildSlider(
-            label: 'Flare Glow Intensity',
-            value: _flareStyle.glowIntensity,
-            min: 0.4,
-            max: 2.5,
-            onChanged: (v) => setState(() {
-              _flareStyle = _flareStyle.copyWith(glowIntensity: v);
             }),
           ),
         ];

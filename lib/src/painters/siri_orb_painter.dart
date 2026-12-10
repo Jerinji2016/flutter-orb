@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../models/audio_bands.dart';
 import '../models/siri_orb_style.dart';
 
 /// CustomPainter that renders the Apple Siri iridescent chromatic fluid glow visualizer.
@@ -8,12 +9,16 @@ class SiriOrbPainter extends CustomPainter {
   final FragmentShader? shader;
   final double time;
   final double audioEnergy;
+
+  /// Audio energy by frequency. Flat at [audioEnergy] when not given.
+  final AudioBands? bands;
   final SiriOrbStyle style;
 
   SiriOrbPainter({
     this.shader,
     required this.time,
     required this.audioEnergy,
+    this.bands,
     required this.style,
   });
 
@@ -31,6 +36,8 @@ class SiriOrbPainter extends CustomPainter {
   void _paintWithShader(Canvas canvas, Size size, FragmentShader s) {
     final double audio = audioEnergy.clamp(0.0, 1.0);
 
+    final b = bands ?? AudioBands.flat(audio);
+
     // 0, 1: uResolution (vec2)
     s.setFloat(0, size.width);
     s.setFloat(1, size.height);
@@ -39,7 +46,7 @@ class SiriOrbPainter extends CustomPainter {
     s.setFloat(2, time);
 
     // 3: uAudio (float)
-    s.setFloat(3, audio);
+    s.setFloat(3, b.mid.clamp(0.0, 1.0));
 
     // 4, 5, 6: uSilentColor (vec3 normalized RGB)
     s.setFloat(4, style.silentColor.r);
@@ -62,10 +69,10 @@ class SiriOrbPainter extends CustomPainter {
     s.setFloat(15, style.quaternaryColor.b);
 
     // 16: uBaseRadius (float)
-    s.setFloat(16, style.baseRadius);
+    s.setFloat(16, style.baseRadius * (1.0 + 0.12 * (b.bass - audio)));
 
     // 17: uGlowIntensity (float)
-    s.setFloat(17, style.glowIntensity);
+    s.setFloat(17, style.glowIntensity * (1.0 + 0.6 * (b.treble - audio)).clamp(0.0, 2.0));
 
     // 18: uSpeedMultiplier (float)
     s.setFloat(18, style.speedMultiplier);
@@ -170,6 +177,7 @@ class SiriOrbPainter extends CustomPainter {
   bool shouldRepaint(covariant SiriOrbPainter oldDelegate) {
     return oldDelegate.time != time ||
         oldDelegate.audioEnergy != audioEnergy ||
+        oldDelegate.bands != bands ||
         oldDelegate.style != style ||
         oldDelegate.shader != shader;
   }

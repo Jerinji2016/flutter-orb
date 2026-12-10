@@ -63,10 +63,11 @@ class SiriOrb extends StatelessWidget {
       height: height,
       loadingBuilder: loadingBuilder,
       errorBuilder: errorBuilder,
-      painterBuilder: (shader, time, energy, style) => SiriOrbPainter(
+      painterBuilder: (shader, time, energy, bands, style) => SiriOrbPainter(
         shader: shader,
         time: time,
         audioEnergy: energy,
+        bands: bands,
         style: style,
       ),
     );

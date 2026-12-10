@@ -7,11 +7,9 @@ class OrbShaderLoader {
 
   static const String particleShaderPath = 'shaders/orb.frag';
   static const String liquidShaderPath = 'shaders/liquid_orb.frag';
-  static const String galaxyShaderPath = 'shaders/galaxy_orb.frag';
   static const String wireframeShaderPath = 'shaders/wireframe_orb.frag';
   static const String spectrumShaderPath = 'shaders/audio_spectrum.frag';
   static const String siriShaderPath = 'shaders/siri_orb.frag';
-  static const String flareShaderPath = 'shaders/flare_orb.frag';
 
   /// Loads a fragment shader from the given path (or default particle shader).
   ///
@@ -65,11 +63,9 @@ class OrbShaderLoader {
     await Future.wait([
       loadPath(particleShaderPath),
       loadPath(liquidShaderPath),
-      loadPath(galaxyShaderPath),
       loadPath(wireframeShaderPath),
       loadPath(spectrumShaderPath),
       loadPath(siriShaderPath),
-      loadPath(flareShaderPath),
     ]);
   }
 

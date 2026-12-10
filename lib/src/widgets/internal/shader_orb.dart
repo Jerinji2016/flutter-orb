@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../../models/audio_bands.dart';
 import '../../models/base_orb_style.dart';
 import '../../shader/orb_shader_loader.dart';
 
@@ -43,6 +44,7 @@ class ShaderOrb<T extends BaseOrbStyle> extends StatefulWidget {
     FragmentShader shader,
     double time,
     double audioEnergy,
+    AudioBands bands,
     T style,
   ) painterBuilder;
 
@@ -158,10 +160,13 @@ class _ShaderOrbState<T extends BaseOrbStyle> extends State<ShaderOrb<T>> with S
         ? ValueListenableBuilder<double>(
             valueListenable: widget.energyListenable!,
             builder: (context, energy, _) {
-              return _buildPainter(widget.audioEnergy ?? energy);
+              return _buildPainter(
+                widget.audioEnergy ?? energy,
+                AudioBands.resolve(widget.audioEnergy, widget.energyListenable, energy),
+              );
             },
           )
-        : _buildPainter(widget.audioEnergy ?? 0.0);
+        : _buildPainter(widget.audioEnergy ?? 0.0, AudioBands.flat(widget.audioEnergy ?? 0.0));
 
     if (widget.width != null || widget.height != null) {
       return SizedBox(
@@ -174,13 +179,14 @@ class _ShaderOrbState<T extends BaseOrbStyle> extends State<ShaderOrb<T>> with S
     return child;
   }
 
-  Widget _buildPainter(double audioEnergy) {
+  Widget _buildPainter(double audioEnergy, AudioBands bands) {
     return CustomPaint(
       size: Size.infinite,
       painter: widget.painterBuilder(
         _shader!,
         _elapsedSeconds,
         audioEnergy,
+        bands,
         widget.style,
       ),
     );

@@ -112,7 +112,7 @@ vec3 evaluateRedBowl(vec2 p, float baseR, float t, float audio, vec3 redColor) {
 }
 
 void main() {
-    vec2 p = (gl_FragCoord.xy - 0.5 * uResolution.xy) / min(uResolution.x, uResolution.y);
+    vec2 p = (FlutterFragCoord().xy - 0.5 * uResolution.xy) / min(uResolution.x, uResolution.y);
     float r = length(p);
 
     float t = uTime * uSpeedMultiplier * uFluidSwirlSpeed;
@@ -238,15 +238,20 @@ void main() {
             rgb += cyanBlade * 1.0;
         }
 
+        // The ribbons add up where they cross. Hold that back, more so when loud,
+        // so that their colours survive.
+        float crossing = exp(-r * r / (baseR * baseR * 0.16));
+        rgb *= 1.0 - crossing * (0.30 + audio * 0.30);
+
         // --- 5. Brilliant Compact Incandescent White Core Lens ---
         // Intense focal core at the intersection
-        float coreR = baseR * (0.16 + audio * 0.08);
-        float coreIntensity = exp(-r * r / (coreR * coreR * 0.45)) * (3.8 + audio * 2.0);
+        float coreR = baseR * (0.13 + audio * 0.03);
+        float coreIntensity = exp(-r * r / (coreR * coreR * 0.45)) * (1.5 + audio * 0.3);
         vec3 coreColor = vec3(1.0, 1.0, 1.0) * coreIntensity;
 
         // Radiating diffuse glow illuminating ribbon bases
-        float auraR = baseR * (0.34 + audio * 0.12);
-        float diffuseAura = exp(-r / auraR) * (0.80 + audio * 0.5);
+        float auraR = baseR * (0.28 + audio * 0.05);
+        float diffuseAura = exp(-r / auraR) * (0.32 + audio * 0.08);
         vec3 diffuseColor = mix(uActiveColor, vec3(1.0, 0.98, 0.95), 0.8) * diffuseAura;
 
         rgb += coreColor + diffuseColor;

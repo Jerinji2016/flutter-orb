@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../models/audio_bands.dart';
 import '../models/orb_style.dart';
 import '../painters/orb_painter.dart';
 import '../painters/particle_sphere_painter.dart';
@@ -155,10 +156,13 @@ class _ParticleOrbState extends State<ParticleOrb> with SingleTickerProviderStat
         ? ValueListenableBuilder<double>(
             valueListenable: widget.energyListenable!,
             builder: (context, energy, _) {
-              return _buildPainter(widget.audioEnergy ?? energy);
+              return _buildPainter(
+                widget.audioEnergy ?? energy,
+                AudioBands.resolve(widget.audioEnergy, widget.energyListenable, energy),
+              );
             },
           )
-        : _buildPainter(widget.audioEnergy ?? 0.0);
+        : _buildPainter(widget.audioEnergy ?? 0.0, AudioBands.flat(widget.audioEnergy ?? 0.0));
 
     if (widget.width != null || widget.height != null) {
       return SizedBox(
@@ -171,7 +175,7 @@ class _ParticleOrbState extends State<ParticleOrb> with SingleTickerProviderStat
     return child;
   }
 
-  Widget _buildPainter(double audioEnergy) {
+  Widget _buildPainter(double audioEnergy, AudioBands bands) {
     if (widget.useShaderRenderer && _shader != null) {
       return CustomPaint(
         size: Size.infinite,
@@ -189,6 +193,7 @@ class _ParticleOrbState extends State<ParticleOrb> with SingleTickerProviderStat
       painter: ParticleSpherePainter(
         time: _elapsedSeconds,
         audioEnergy: audioEnergy,
+        bands: bands,
         style: widget.style,
         particleCount: widget.style.particleCount,
         particleSize: widget.style.particleSize,

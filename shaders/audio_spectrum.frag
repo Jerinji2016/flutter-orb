@@ -13,6 +13,11 @@ uniform float uBarCount;
 uniform float uBarHeightScale;
 uniform float uBarWidth;
 uniform float uRibbonThickness;
+uniform float uHasSpectrum;
+uniform vec4 uSpectrumLow;
+uniform vec4 uSpectrumLowMid;
+uniform vec4 uSpectrumHighMid;
+uniform vec4 uSpectrumTop;
 
 out vec4 fragColor;
 
@@ -22,6 +27,12 @@ float hash11(float p) {
     p *= p + 33.33;
     p *= p + p;
     return fract(p);
+}
+
+float spectrumBand(int i) {
+    vec4 group = i < 4 ? uSpectrumLow : i < 8 ? uSpectrumLowMid : i < 12 ? uSpectrumHighMid : uSpectrumTop;
+    int j = i - (i / 4) * 4;
+    return j == 0 ? group.x : j == 1 ? group.y : j == 2 ? group.z : group.w;
 }
 
 void main() {
@@ -52,6 +63,19 @@ void main() {
     // Frequency bar target height
     float simulatedHeight = (bassBand * 0.45 + midBand * 0.35 + trebleBand * 0.20);
     float barMaxHeight = (0.04 + simulatedHeight * 0.22 * uBarHeightScale * (0.15 + audio * 1.2));
+
+    // With real frequencies, bass sits at the bottom and treble at the top,
+    // mirrored left and right.
+    if (uHasSpectrum > 0.5) {
+        // y grows downwards, so a quarter of a turn past the left is the top.
+        float side = 1.0 - abs(fract((barIndex + 0.5) / barCount + 0.25) * 2.0 - 1.0);
+        float position = clamp(side, 0.0, 1.0) * 15.0;
+        int low = int(floor(position));
+        int high = low < 15 ? low + 1 : 15;
+        float level = mix(spectrumBand(low), spectrumBand(high), fract(position));
+        float jitter = 0.85 + 0.3 * freqHash;
+        barMaxHeight = 0.04 + level * jitter * 0.18 * uBarHeightScale;
+    }
     
     // Bar distance evaluation
     float barDistR = r - baseR;

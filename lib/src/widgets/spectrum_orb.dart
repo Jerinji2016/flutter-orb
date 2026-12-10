@@ -63,10 +63,11 @@ class SpectrumOrb extends StatelessWidget {
       height: height,
       loadingBuilder: loadingBuilder,
       errorBuilder: errorBuilder,
-      painterBuilder: (shader, time, energy, style) => SpectrumOrbPainter(
+      painterBuilder: (shader, time, energy, bands, style) => SpectrumOrbPainter(
         shader: shader,
         time: time,
         audioEnergy: energy,
+        bands: bands,
         style: style,
       ),
     );

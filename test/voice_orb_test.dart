@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_orb/flutter_orb.dart';
@@ -10,21 +11,16 @@ class _PendingRecorder implements AudioRecorder {
   final permission = Completer<bool>();
   final started = Completer<void>();
   int startCalls = 0;
-  int amplitudeCalls = 0;
+  int listenCalls = 0;
 
   @override
   Future<bool> hasPermission({bool request = true}) => permission.future;
 
   @override
-  Future<void> start(RecordConfig config, {required String path}) {
+  Future<Stream<Uint8List>> startStream(RecordConfig config) async {
     startCalls++;
-    return started.future;
-  }
-
-  @override
-  Stream<Amplitude> onAmplitudeChanged(Duration interval) {
-    amplitudeCalls++;
-    return const Stream.empty();
+    await started.future;
+    return Stream<Uint8List>.multi((_) => listenCalls++);
   }
 
   @override
@@ -64,7 +60,7 @@ void main() {
         fails ? recorder.started.completeError(Exception('no microphone')) : recorder.started.complete();
 
         expect(await result, isFalse);
-        expect(recorder.amplitudeCalls, 0);
+        expect(recorder.listenCalls, 0);
       });
     }
   });
@@ -99,11 +95,11 @@ void main() {
       expect(controller.targetEnergy, 1.0);
 
       // Tick 1
-      controller.tick(0.016);
+      controller.tick(1 / 60);
       expect(controller.energy, closeTo(0.2, 0.001));
 
       // Tick 2
-      controller.tick(0.016);
+      controller.tick(1 / 60);
       expect(controller.energy, closeTo(0.36, 0.001));
 
       controller.dispose();
@@ -178,34 +174,6 @@ void main() {
       expect(copy.blobScale, 0.55);
       expect(copy == mercury, isFalse);
       expect(mercury == mercury.copyWith(), isTrue);
-    });
-  });
-
-  group('GalaxyOrbStyle', () {
-    test('presets and properties are valid and copyable', () {
-      final andromeda = GalaxyOrbStyle.andromeda();
-      expect(andromeda.armCount, 2);
-      expect(andromeda.spiralTightness, 1.2);
-      expect(andromeda.coreBulgeSize, 1.0);
-
-      final supernova = GalaxyOrbStyle.supernova();
-      expect(supernova.armCount, 3);
-      expect(supernova.polarJetIntensity, 1.4);
-
-      final milkyWay = GalaxyOrbStyle.milkyWay();
-      expect(milkyWay.armCount, 2);
-
-      final blackHole = GalaxyOrbStyle.blackHole();
-      expect(blackHole.armCount, 4);
-
-      final nebula = GalaxyOrbStyle.nebula();
-      expect(nebula.activeColor, const Color(0xFF2DD4BF));
-
-      final copy = andromeda.copyWith(armCount: 4, spiralTightness: 1.8);
-      expect(copy.armCount, 4);
-      expect(copy.spiralTightness, 1.8);
-      expect(copy == andromeda, isFalse);
-      expect(andromeda == andromeda.copyWith(), isTrue);
     });
   });
 
@@ -344,37 +312,6 @@ void main() {
     });
   });
 
-  group('FlareOrbStyle', () {
-    test('presets and properties are valid and copyable', () {
-      final quantum = FlareOrbStyle.quantumBlue();
-      expect(quantum.ringThickness, 1.0);
-      expect(quantum.orbitalSpeed, 1.0);
-      expect(quantum.particleDensity, 26.0);
-      expect(quantum.dispersionAmount, 1.0);
-      expect(quantum.sonicRippleIntensity, 0.85);
-      expect(quantum.flareColor, const Color(0xFF00FFFF));
-      expect(quantum.coreHighlightColor, const Color(0xFFFFFFFF));
-
-      final solar = FlareOrbStyle.solarCorona();
-      expect(solar.activeColor, const Color(0xFFFF5500));
-
-      final cyber = FlareOrbStyle.neonCyber();
-      expect(cyber.activeColor, const Color(0xFFFF007F));
-
-      final emerald = FlareOrbStyle.emeraldPulse();
-      expect(emerald.activeColor, const Color(0xFF00F5A0));
-
-      final supernova = FlareOrbStyle.supernova();
-      expect(supernova.activeColor, const Color(0xFFBF00FF));
-
-      final copy = quantum.copyWith(ringThickness: 1.5, orbitalSpeed: 1.2);
-      expect(copy.ringThickness, 1.5);
-      expect(copy.orbitalSpeed, 1.2);
-      expect(copy == quantum, isFalse);
-      expect(quantum == quantum.copyWith(), isTrue);
-    });
-  });
-
   group('Widget Instantiation Tests', () {
     testWidgets('Instantiates ParticleOrb without crashing', (tester) async {
       await tester.pumpWidget(
@@ -401,21 +338,6 @@ void main() {
       );
 
       expect(find.byType(LiquidOrb), findsOneWidget);
-    });
-
-    testWidgets('Instantiates GalaxyOrb without crashing', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: GalaxyOrb(
-              audioEnergy: 0.5,
-              style: GalaxyOrbStyle.andromeda(),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(GalaxyOrb), findsOneWidget);
     });
 
     testWidgets('Instantiates WireframeOrb without crashing', (tester) async {
@@ -493,21 +415,6 @@ void main() {
       expect(find.byType(SiriOrb), findsOneWidget);
     });
 
-    testWidgets('Instantiates FlareOrb without crashing', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: FlareOrb(
-              audioEnergy: 0.5,
-              style: FlareOrbStyle.quantumBlue(),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(FlareOrb), findsOneWidget);
-    });
-
     testWidgets('Instantiates AudioReactiveOrb constructors without crashing', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -516,20 +423,18 @@ void main() {
               children: [
                 AudioReactiveOrb.particle(autoStart: false, width: 100, height: 100),
                 AudioReactiveOrb.liquid(autoStart: false, width: 100, height: 100),
-                AudioReactiveOrb.galaxy(autoStart: false, width: 100, height: 100),
                 AudioReactiveOrb.wireframe(autoStart: false, width: 100, height: 100),
                 AudioReactiveOrb.spectrum(autoStart: false, width: 100, height: 100),
                 AudioReactiveOrb.waveMesh(autoStart: false, width: 100, height: 100),
                 AudioReactiveOrb.constellation(autoStart: false, width: 100, height: 100),
                 AudioReactiveOrb.siri(autoStart: false, width: 100, height: 100),
-                AudioReactiveOrb.flare(autoStart: false, width: 100, height: 100),
               ],
             ),
           ),
         ),
       );
 
-      expect(find.byType(AudioReactiveOrb), findsNWidgets(9));
+      expect(find.byType(AudioReactiveOrb), findsNWidgets(7));
     });
   });
 }

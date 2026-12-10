@@ -3,8 +3,6 @@ import 'package:flutter/scheduler.dart';
 import '../controllers/voice_orb_controller.dart';
 import '../models/base_orb_style.dart';
 import '../models/constellation_orb_style.dart';
-import '../models/flare_orb_style.dart';
-import '../models/galaxy_orb_style.dart';
 import '../models/liquid_orb_style.dart';
 import '../models/particle_orb_style.dart';
 import '../models/siri_orb_style.dart';
@@ -12,8 +10,6 @@ import '../models/spectrum_orb_style.dart';
 import '../models/wave_mesh_orb_style.dart';
 import '../models/wireframe_orb_style.dart';
 import 'constellation_orb.dart';
-import 'flare_orb.dart';
-import 'galaxy_orb.dart';
 import 'liquid_orb.dart';
 import 'particle_orb.dart';
 import 'siri_orb.dart';
@@ -24,13 +20,11 @@ import 'wireframe_orb.dart';
 enum _OrbVisualizerType {
   particle,
   liquid,
-  galaxy,
   wireframe,
   spectrum,
   waveMesh,
   constellation,
   siri,
-  flare,
 }
 
 /// Drop-in, all-in-one audio-reactive voice orb visualizer.
@@ -103,19 +97,6 @@ class AudioReactiveOrb extends StatefulWidget {
     this.loadingBuilder,
   }) : _type = _OrbVisualizerType.liquid;
 
-  /// Spiral disk particle system and galactic core audio-reactive visualizer.
-  const AudioReactiveOrb.galaxy({
-    super.key,
-    this.controller,
-    this.style = const GalaxyOrbStyle(),
-    this.autoStart = true,
-    this.fallbackToSimulation = true,
-    this.width,
-    this.height,
-    this.permissionDeniedBuilder,
-    this.loadingBuilder,
-  }) : _type = _OrbVisualizerType.galaxy;
-
   /// Holographic rotating geodesic grid wireframe audio-reactive visualizer.
   const AudioReactiveOrb.wireframe({
     super.key,
@@ -180,19 +161,6 @@ class AudioReactiveOrb extends StatefulWidget {
     this.permissionDeniedBuilder,
     this.loadingBuilder,
   }) : _type = _OrbVisualizerType.siri;
-
-  /// Quantum Flare 3D holographic sphere with sweeping orbital plasma ring audio-reactive visualizer.
-  const AudioReactiveOrb.flare({
-    super.key,
-    this.controller,
-    this.style = const FlareOrbStyle(),
-    this.autoStart = true,
-    this.fallbackToSimulation = true,
-    this.width,
-    this.height,
-    this.permissionDeniedBuilder,
-    this.loadingBuilder,
-  }) : _type = _OrbVisualizerType.flare;
 
   @override
   State<AudioReactiveOrb> createState() => _AudioReactiveOrbState();
@@ -278,14 +246,6 @@ class _AudioReactiveOrbState extends State<AudioReactiveOrb> with SingleTickerPr
           height: widget.height,
           loadingBuilder: widget.loadingBuilder,
         );
-      case _OrbVisualizerType.galaxy:
-        return GalaxyOrb(
-          energyListenable: _controller,
-          style: widget.style as GalaxyOrbStyle,
-          width: widget.width,
-          height: widget.height,
-          loadingBuilder: widget.loadingBuilder,
-        );
       case _OrbVisualizerType.wireframe:
         return WireframeOrb(
           energyListenable: _controller,
@@ -320,14 +280,6 @@ class _AudioReactiveOrbState extends State<AudioReactiveOrb> with SingleTickerPr
         return SiriOrb(
           energyListenable: _controller,
           style: widget.style as SiriOrbStyle,
-          width: widget.width,
-          height: widget.height,
-          loadingBuilder: widget.loadingBuilder,
-        );
-      case _OrbVisualizerType.flare:
-        return FlareOrb(
-          energyListenable: _controller,
-          style: widget.style as FlareOrbStyle,
           width: widget.width,
           height: widget.height,
           loadingBuilder: widget.loadingBuilder,

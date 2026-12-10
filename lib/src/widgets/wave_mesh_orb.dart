@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../models/audio_bands.dart';
 import '../models/wave_mesh_orb_style.dart';
 import '../painters/wave_mesh_painter.dart';
 
@@ -67,10 +68,13 @@ class _WaveMeshOrbState extends State<WaveMeshOrb> with SingleTickerProviderStat
         ? ValueListenableBuilder<double>(
             valueListenable: widget.energyListenable!,
             builder: (context, energy, _) {
-              return _buildPainter(widget.audioEnergy ?? energy);
+              return _buildPainter(
+                widget.audioEnergy ?? energy,
+                AudioBands.resolve(widget.audioEnergy, widget.energyListenable, energy),
+              );
             },
           )
-        : _buildPainter(widget.audioEnergy ?? 0.0);
+        : _buildPainter(widget.audioEnergy ?? 0.0, AudioBands.flat(widget.audioEnergy ?? 0.0));
 
     if (widget.width != null || widget.height != null) {
       return SizedBox(
@@ -83,12 +87,13 @@ class _WaveMeshOrbState extends State<WaveMeshOrb> with SingleTickerProviderStat
     return child;
   }
 
-  Widget _buildPainter(double audioEnergy) {
+  Widget _buildPainter(double audioEnergy, AudioBands bands) {
     return CustomPaint(
       size: Size.infinite,
       painter: WaveMeshPainter(
         time: _elapsedSeconds,
         audioEnergy: audioEnergy,
+        bands: bands,
         style: widget.style,
       ),
     );

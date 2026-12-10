@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../math/fast_noise_3d.dart';
+import '../models/audio_bands.dart';
 import '../models/orb_style.dart';
 
 /// Base spherical point data containing un-deformed unit sphere coordinates.
@@ -29,6 +30,9 @@ class _SpherePoint {
 class ParticleSpherePainter extends CustomPainter {
   final double time;
   final double audioEnergy;
+
+  /// Audio energy by frequency. Flat at [audioEnergy] when not given.
+  final AudioBands? bands;
   final OrbStyle style;
   final int particleCount;
   final double waveFrequency;
@@ -47,6 +51,7 @@ class ParticleSpherePainter extends CustomPainter {
   ParticleSpherePainter({
     required this.time,
     required this.audioEnergy,
+    this.bands,
     required this.style,
     this.particleCount = 5500,
     this.waveFrequency = 1.6,
@@ -99,10 +104,15 @@ class ParticleSpherePainter extends CustomPainter {
 
     final double centerX = size.width / 2.0;
     final double centerY = size.height / 2.0;
-    final double baseRadius = min(size.width, size.height) * (style.baseRadius * 1.55);
+    final double restRadius = min(size.width, size.height) * (style.baseRadius * 1.55);
 
     final double audio = audioEnergy.clamp(0.0, 1.0);
     final double t = time * style.speedMultiplier * 0.65;
+    final b = bands ?? AudioBands.flat(audio);
+
+    // Bass swells the sphere. In silence it breathes slowly.
+    final double breath = style.breathingAmplitude * sin(time * 1.6) * (1.0 - audio);
+    final double baseRadius = restRadius * (1.0 + 0.12 * (b.bass - audio) + breath);
 
     // --- 1. Background Core Radial Glow Backdrop ---
     final glowPaint = Paint()
@@ -141,7 +151,7 @@ class ParticleSpherePainter extends CustomPainter {
     int peakCount = 0;
 
     const double cameraZ = 2.8;
-    final double dynamicWaveAmp = waveAmplitude * (style.idleTurbulence * (1.0 - audio) + audio * 2.0);
+    final double dynamicWaveAmp = waveAmplitude * (style.idleTurbulence * (1.0 - b.mid) + b.mid * 2.0);
     final double waveSpeed = t * 1.2;
 
     for (int i = 0; i < total; i++) {
@@ -251,12 +261,12 @@ class ParticleSpherePainter extends CustomPainter {
       final peakColor = Color.lerp(
         style.activeColor,
         Colors.white,
-        0.65 + audio * 0.35,
+        0.65 + b.treble * 0.35,
       )!;
 
       final peakPaint = Paint()
         ..color = peakColor.withValues(alpha: 0.95)
-        ..strokeWidth = max(1.4, particleSize * (1.2 + audio * 0.3))
+        ..strokeWidth = max(1.4, particleSize * (1.2 + b.treble * 0.3))
         ..strokeCap = StrokeCap.round
         ..isAntiAlias = true;
 
@@ -272,6 +282,7 @@ class ParticleSpherePainter extends CustomPainter {
   bool shouldRepaint(covariant ParticleSpherePainter oldDelegate) {
     return oldDelegate.time != time ||
         oldDelegate.audioEnergy != audioEnergy ||
+        oldDelegate.bands != bands ||
         oldDelegate.style != style ||
         oldDelegate.particleSize != particleSize ||
         oldDelegate.waveAmplitude != waveAmplitude ||

@@ -11,8 +11,7 @@ void main() {
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   group('Multi-Shader Visualizer Screenshot Generator', () {
-    testWidgets('Capture all 5 visualizer widgets and presets',
-        (WidgetTester tester) async {
+    testWidgets('Capture every visualizer widget', (WidgetTester tester) async {
       // 1. Ignore benign layout overflow errors during screenshot runs
       final originalOnError = FlutterError.onError;
       FlutterError.onError = (FlutterErrorDetails details) {
@@ -120,22 +119,17 @@ void main() {
       await selectPreset('Mercury');
       await takeScreenshot('02_liquid_mercury');
 
-      // --- 3. SPIRAL GALAXY (Andromeda) ---
-      await selectMode('Spiral Galaxy');
-      await selectPreset('Andromeda');
-      await takeScreenshot('04_galaxy_andromeda');
-
-      // --- 4. HOLOGRAPHIC WIREFRAME (Hologram) ---
+      // --- 3. HOLOGRAPHIC WIREFRAME (Hologram) ---
       await selectMode('Wireframe Holo');
       await selectPreset('Hologram');
       await takeScreenshot('06_wireframe_hologram');
 
-      // --- 5. AUDIO SPECTRUM EQUALIZER (Neon) ---
+      // --- 4. AUDIO SPECTRUM EQUALIZER (Neon) ---
       await selectMode('Audio Spectrum');
       await selectPreset('Neon Equalizer');
       await takeScreenshot('08_spectrum_neon');
 
-      // --- 6. LIVE SHADER & AUDIO TUNING PANEL ---
+      // --- 5. LIVE SHADER & AUDIO TUNING PANEL ---
       await selectMode('Wireframe Holo');
       await selectPreset('Hologram');
       final settingsBtn = find.byKey(const ValueKey('btn_settings'));
@@ -148,25 +142,20 @@ void main() {
       await tester.tap(find.byIcon(Icons.close).last);
       await tester.pump(const Duration(milliseconds: 600));
 
-      // --- 7. 2.5D WAVE MESH (Oceanic Blue) ---
+      // --- 6. 2.5D WAVE MESH (Oceanic Blue) ---
       await selectMode('Wave Mesh 2.5D');
       await selectPreset('Oceanic Blue');
       await takeScreenshot('11_wave_mesh_oceanic');
 
-      // --- 8. 2D DYNAMIC CONSTELLATION (Neural Synapse) ---
+      // --- 7. 2D DYNAMIC CONSTELLATION (Neural Synapse) ---
       await selectMode('Constellation 2D');
       await selectPreset('Neural Synapse');
       await takeScreenshot('12_constellation_neural');
 
-      // --- 9. APPLE SIRI CHROMATIC GLOW (Apple Classic) ---
+      // --- 8. APPLE SIRI CHROMATIC GLOW (Apple Classic) ---
       await selectMode('Siri Glow');
       await selectPreset('Apple Classic');
       await takeScreenshot('13_siri_glow_apple');
-
-      // --- 10. QUANTUM FLARE 3D ORB (Quantum Blue) ---
-      await selectMode('Quantum Flare');
-      await selectPreset('Quantum Blue');
-      await takeScreenshot('14_flare_quantum_blue');
 
       FlutterError.onError = originalOnError;
     });

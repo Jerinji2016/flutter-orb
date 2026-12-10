@@ -2,6 +2,15 @@
 
 - **Breaking:** the default blue/cyan preset is now `OrbStyle.aurora()`.
 - Fix: disposing a `VoiceOrbController` while `start()` or `stop()` is pending no longer throws.
+- **Breaking:** removed the Quantum Flare (`FlareOrb`) and Spiral Galaxy (`GalaxyOrb`) visualizers.
+- Fix: `SiriOrb` rendered blank on Android with Impeller (OpenGL ES).
+- `WaveMeshOrb`: the front of the wave now runs past the bottom edge of the widget, fades as it comes forward, and paints with fewer draw calls.
+- Feature: visualizers react to bass, mid and treble separately. `SpectrumOrb` bars show real frequencies.
+- Feature: assistant states via `VoiceOrbController.state` (`idle`, `listening`, `thinking`, `speaking`).
+- **Breaking:** smoothing is now based on elapsed time, with a slower fall than rise. `smoothingFactor` now defaults to 0.35 and means the share covered in 1/60 s; see `releaseFactor`.
+- **Breaking:** the microphone is read as a 16 kHz PCM stream. `pollingInterval` no longer does anything.
+- `ParticleOrb` breathes gently in silence (`breathingAmplitude`, 0 to turn off).
+- `SiriOrb`: smaller centre, so the ribbons stay visible at loud levels.
 
 ## 1.1.0 (2026-09-29)
 

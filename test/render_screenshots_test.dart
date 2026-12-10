@@ -43,11 +43,9 @@ void main() {
 
   group('Screenshot Direct Painter Renderer', () {
     late ui.FragmentProgram liquidProgram;
-    late ui.FragmentProgram galaxyProgram;
     late ui.FragmentProgram wireframeProgram;
     late ui.FragmentProgram spectrumProgram;
     late ui.FragmentProgram siriProgram;
-    late ui.FragmentProgram flareProgram;
 
     setUpAll(() async {
       // Load real system TrueType font for crystal-clear text in test snapshots
@@ -70,11 +68,9 @@ void main() {
       }
 
       liquidProgram = await OrbShaderLoader.loadPath(OrbShaderLoader.liquidShaderPath);
-      galaxyProgram = await OrbShaderLoader.loadPath(OrbShaderLoader.galaxyShaderPath);
       wireframeProgram = await OrbShaderLoader.loadPath(OrbShaderLoader.wireframeShaderPath);
       spectrumProgram = await OrbShaderLoader.loadPath(OrbShaderLoader.spectrumShaderPath);
       siriProgram = await OrbShaderLoader.loadPath(OrbShaderLoader.siriShaderPath);
-      flareProgram = await OrbShaderLoader.loadPath(OrbShaderLoader.flareShaderPath);
     });
 
     test('01_particle_aurora', () async {
@@ -97,18 +93,6 @@ void main() {
           time: 2.0,
           audioEnergy: 0.6,
           style: LiquidOrbStyle.mercury(),
-        ),
-      );
-    });
-
-    test('04_galaxy_andromeda', () async {
-      await renderPainterToFile(
-        '04_galaxy_andromeda',
-        GalaxyOrbPainter(
-          shader: galaxyProgram.fragmentShader(),
-          time: 3.0,
-          audioEnergy: 0.65,
-          style: GalaxyOrbStyle.andromeda(),
         ),
       );
     });
@@ -176,18 +160,6 @@ void main() {
           time: 2.0,
           audioEnergy: 0.65,
           style: SiriOrbStyle.appleClassic(),
-        ),
-      );
-    });
-
-    test('14_flare_quantum_blue', () async {
-      await renderPainterToFile(
-        '14_flare_quantum_blue',
-        FlareOrbPainter(
-          shader: flareProgram.fragmentShader(),
-          time: 2.2,
-          audioEnergy: 0.65,
-          style: FlareOrbStyle.quantumBlue(),
         ),
       );
     });
@@ -259,7 +231,7 @@ class _TuningPanelPainter extends CustomPainter {
     // Mode title
     _drawText(
       canvas,
-      'Spiral Galaxy (Andromeda)',
+      'Wireframe Holo (Hologram)',
       Offset(18, y),
       const TextStyle(
         fontFamily: 'Arial',
@@ -323,10 +295,10 @@ class _TuningPanelPainter extends CustomPainter {
     }
 
     // Shader parameters
-    drawSlider('Arm Count', '2.00', 0.25, const Color(0xFF00E5FF));
-    drawSlider('Spiral Tightness', '1.20', 0.38, const Color(0xFF00E5FF));
-    drawSlider('Core Bulge Size', '1.00', 0.32, const Color(0xFF00E5FF));
-    drawSlider('Stardust Density', '0.80', 0.53, const Color(0xFF00E5FF));
+    drawSlider('Base Core Radius', '0.24', 0.55, const Color(0xFF00E5FF));
+    drawSlider('Grid Density', '18.00', 0.40, const Color(0xFF00E5FF));
+    drawSlider('Wireframe Line Thickness', '1.00', 0.28, const Color(0xFF00E5FF));
+    drawSlider('Vertex Node Glow Size', '1.10', 0.33, const Color(0xFF00E5FF));
 
     // Divider
     final divPaint = Paint()

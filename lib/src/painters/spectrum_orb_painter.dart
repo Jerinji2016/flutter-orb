@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/rendering.dart';
+import '../models/audio_bands.dart';
 import '../models/spectrum_orb_style.dart';
 
 /// CustomPainter that binds shader uniforms and paints the radial audio spectrum equalizer orb.
@@ -7,12 +8,16 @@ class SpectrumOrbPainter extends CustomPainter {
   final FragmentShader shader;
   final double time;
   final double audioEnergy;
+
+  /// Audio energy by frequency. Flat at [audioEnergy] when not given.
+  final AudioBands? bands;
   final SpectrumOrbStyle style;
 
   SpectrumOrbPainter({
     required this.shader,
     required this.time,
     required this.audioEnergy,
+    this.bands,
     required this.style,
   });
 
@@ -61,6 +66,13 @@ class SpectrumOrbPainter extends CustomPainter {
     // 16: uRibbonThickness (float)
     shader.setFloat(16, style.ribbonThickness);
 
+    // 17: uHasSpectrum, 18-33: uSpectrumLow..uSpectrumTop (four vec4)
+    final spectrum = bands?.spectrum;
+    shader.setFloat(17, spectrum == null ? 0.0 : 1.0);
+    for (var i = 0; i < AudioBands.spectrumLength; i++) {
+      shader.setFloat(18 + i, spectrum?[i] ?? 0.0);
+    }
+
     final paint = Paint()..shader = shader;
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
   }
@@ -69,6 +81,7 @@ class SpectrumOrbPainter extends CustomPainter {
   bool shouldRepaint(covariant SpectrumOrbPainter oldDelegate) {
     return oldDelegate.time != time ||
         oldDelegate.audioEnergy != audioEnergy ||
+        oldDelegate.bands != bands ||
         oldDelegate.style != style ||
         oldDelegate.shader != shader;
   }

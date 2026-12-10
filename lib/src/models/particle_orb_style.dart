@@ -22,6 +22,10 @@ class ParticleOrbStyle extends BaseOrbStyle {
   /// Amplitude multiplier for 3D surface wave undulations (default: 0.12).
   final double waveAmplitude;
 
+  /// How far the radius swells and shrinks in silence, as a share of itself
+  /// (default: 0.025). Set to 0.0 for a still sphere.
+  final double breathingAmplitude;
+
   const ParticleOrbStyle({
     super.silentColor = const Color(0xFF0D2566),
     super.activeColor = const Color(0xFF00E5FF),
@@ -33,6 +37,7 @@ class ParticleOrbStyle extends BaseOrbStyle {
     this.particleSize = 1.8,
     this.waveFrequency = 1.6,
     this.waveAmplitude = 0.12,
+    this.breathingAmplitude = 0.025,
   });
 
   /// Deep Electric Blue / Neon Cyan Wave Particle Sphere (Matches reference).
@@ -124,6 +129,7 @@ class ParticleOrbStyle extends BaseOrbStyle {
     double? particleSize,
     double? waveFrequency,
     double? waveAmplitude,
+    double? breathingAmplitude,
   }) {
     return ParticleOrbStyle(
       silentColor: silentColor ?? this.silentColor,
@@ -136,6 +142,7 @@ class ParticleOrbStyle extends BaseOrbStyle {
       particleSize: particleSize ?? this.particleSize,
       waveFrequency: waveFrequency ?? this.waveFrequency,
       waveAmplitude: waveAmplitude ?? this.waveAmplitude,
+      breathingAmplitude: breathingAmplitude ?? this.breathingAmplitude,
     );
   }
 
@@ -159,6 +166,7 @@ class ParticleOrbStyle extends BaseOrbStyle {
         particleSize,
         waveFrequency,
         waveAmplitude,
+        breathingAmplitude,
       );
 }
 

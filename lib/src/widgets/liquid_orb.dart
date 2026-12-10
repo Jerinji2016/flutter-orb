@@ -63,10 +63,11 @@ class LiquidOrb extends StatelessWidget {
       height: height,
       loadingBuilder: loadingBuilder,
       errorBuilder: errorBuilder,
-      painterBuilder: (shader, time, energy, style) => LiquidOrbPainter(
+      painterBuilder: (shader, time, energy, bands, style) => LiquidOrbPainter(
         shader: shader,
         time: time,
         audioEnergy: energy,
+        bands: bands,
         style: style,
       ),
     );

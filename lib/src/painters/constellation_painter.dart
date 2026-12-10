@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import '../models/audio_bands.dart';
 import '../models/constellation_orb_style.dart';
 
 /// Precomputed seed traits for deterministic, continuous particle drifting.
@@ -43,6 +44,9 @@ class _ParticleSeed {
 class ConstellationPainter extends CustomPainter {
   final double time;
   final double audioEnergy;
+
+  /// Audio energy by frequency. Flat at [audioEnergy] when not given.
+  final AudioBands? bands;
   final ConstellationOrbStyle style;
 
   // Cached seeds for deterministic particle flight paths
@@ -55,6 +59,7 @@ class ConstellationPainter extends CustomPainter {
   ConstellationPainter({
     required this.time,
     required this.audioEnergy,
+    this.bands,
     required this.style,
   }) {
     _ensureSeeds(style.particleCount);
@@ -103,6 +108,7 @@ class ConstellationPainter extends CustomPainter {
 
     final double audio = audioEnergy.clamp(0.0, 1.0);
     final double t = time * style.particleSpeed * style.speedMultiplier;
+    final b = bands ?? AudioBands.flat(audio);
     final double cx = size.width * 0.5;
     final double cy = size.height * 0.5;
     final double maxDimension = min(size.width, size.height);
@@ -152,7 +158,7 @@ class ConstellationPainter extends CustomPainter {
 
     // --- 3. Compute Proximity Connections with Quadratic Distance Fadeout ---
     final double scaleFactor = (maxDimension / 300.0).clamp(0.5, 2.5);
-    final double maxDist = style.maxConnectionDistance * scaleFactor * (1.0 + audio * 0.35 * style.audioImpulseForce);
+    final double maxDist = style.maxConnectionDistance * scaleFactor * (1.0 + b.mid * 0.35 * style.audioImpulseForce);
     final double maxDistSq = maxDist * maxDist;
 
     final Color lineColor = Color.lerp(
@@ -215,7 +221,7 @@ class ConstellationPainter extends CustomPainter {
       final double py = _coordBuffer![i * 2 + 1];
       final seed = _cachedSeeds![i];
 
-      final double nodeRadius = style.particleRadius * seed.sizeScale * (1.0 + audio * 0.45 * style.audioImpulseForce);
+      final double nodeRadius = style.particleRadius * seed.sizeScale * (1.0 + b.bass * 0.45 * style.audioImpulseForce);
 
       // Outer soft aura halo
       auraPaint.color = style.activeColor.withValues(
@@ -230,7 +236,7 @@ class ConstellationPainter extends CustomPainter {
       canvas.drawCircle(Offset(px, py), nodeRadius, nodePaint);
 
       // White-hot center spark on active audio pulses
-      if (audio > 0.35 && (i % 4 == 0 || audio > 0.7)) {
+      if (b.treble > 0.35 && (i % 4 == 0 || b.treble > 0.7)) {
         final sparkPaint = Paint()
           ..color = Colors.white.withValues(alpha: (0.75 + audio * 0.25).clamp(0.0, 1.0))
           ..isAntiAlias = true;
@@ -253,6 +259,9 @@ class ConstellationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant ConstellationPainter oldDelegate) {
-    return oldDelegate.time != time || oldDelegate.audioEnergy != audioEnergy || oldDelegate.style != style;
+    return oldDelegate.time != time ||
+        oldDelegate.audioEnergy != audioEnergy ||
+        oldDelegate.bands != bands ||
+        oldDelegate.style != style;
   }
 }
