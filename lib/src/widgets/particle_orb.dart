@@ -1,11 +1,13 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
+import '../models/audio_bands.dart';
 import '../models/orb_style.dart';
 import '../painters/orb_painter.dart';
 import '../painters/particle_sphere_painter.dart';
 import '../shader/orb_shader_loader.dart';
+import 'internal/orb_spinner.dart';
 
 /// Pure visualizer widget that renders the 3D wave particle sphere visualizer.
 class ParticleOrb extends StatefulWidget {
@@ -39,8 +41,7 @@ class ParticleOrb extends StatefulWidget {
   final WidgetBuilder? loadingBuilder;
 
   /// Widget displayed if shader loading fails.
-  final Widget Function(
-      BuildContext context, Object error, StackTrace? stackTrace)? errorBuilder;
+  final Widget Function(BuildContext context, Object error, StackTrace? stackTrace)? errorBuilder;
 
   const ParticleOrb({
     super.key,
@@ -60,8 +61,7 @@ class ParticleOrb extends StatefulWidget {
   State<ParticleOrb> createState() => _ParticleOrbState();
 }
 
-class _ParticleOrbState extends State<ParticleOrb>
-    with SingleTickerProviderStateMixin {
+class _ParticleOrbState extends State<ParticleOrb> with SingleTickerProviderStateMixin {
   FragmentShader? _shader;
   Object? _loadError;
   StackTrace? _loadStackTrace;
@@ -135,7 +135,7 @@ class _ParticleOrbState extends State<ParticleOrb>
         return Center(
           child: Text(
             'Failed to load shader: $_loadError',
-            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            style: const TextStyle(color: Color(0xFFFF5252), fontSize: 12),
             textAlign: TextAlign.center,
           ),
         );
@@ -145,10 +145,8 @@ class _ParticleOrbState extends State<ParticleOrb>
         if (widget.loadingBuilder != null) {
           return widget.loadingBuilder!(context);
         }
-        return const Center(
-          child: CircularProgressIndicator.adaptive(
-            strokeWidth: 2.0,
-          ),
+        return Center(
+          child: OrbSpinner(color: widget.style.activeColor),
         );
       }
     }
@@ -157,10 +155,13 @@ class _ParticleOrbState extends State<ParticleOrb>
         ? ValueListenableBuilder<double>(
             valueListenable: widget.energyListenable!,
             builder: (context, energy, _) {
-              return _buildPainter(widget.audioEnergy ?? energy);
+              return _buildPainter(
+                widget.audioEnergy ?? energy,
+                AudioBands.resolve(widget.audioEnergy, widget.energyListenable, energy),
+              );
             },
           )
-        : _buildPainter(widget.audioEnergy ?? 0.0);
+        : _buildPainter(widget.audioEnergy ?? 0.0, AudioBands.flat(widget.audioEnergy ?? 0.0));
 
     if (widget.width != null || widget.height != null) {
       return SizedBox(
@@ -173,7 +174,7 @@ class _ParticleOrbState extends State<ParticleOrb>
     return child;
   }
 
-  Widget _buildPainter(double audioEnergy) {
+  Widget _buildPainter(double audioEnergy, AudioBands bands) {
     if (widget.useShaderRenderer && _shader != null) {
       return CustomPaint(
         size: Size.infinite,
@@ -191,6 +192,7 @@ class _ParticleOrbState extends State<ParticleOrb>
       painter: ParticleSpherePainter(
         time: _elapsedSeconds,
         audioEnergy: audioEnergy,
+        bands: bands,
         style: widget.style,
         particleCount: widget.style.particleCount,
         particleSize: widget.style.particleSize,
